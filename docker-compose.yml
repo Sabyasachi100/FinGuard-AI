@@ -2,31 +2,34 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: finguard-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: finguard
-      POSTGRES_USER: finguard
-      POSTGRES_PASSWORD: finguard_dev_password
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${POSTGRES_DB:-finguard}
+      POSTGRES_USER: ${POSTGRES_USER:-finguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finguard_dev_password}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U finguard -d finguard"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finguard} -d ${POSTGRES_DB:-finguard}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 12
 
   backend:
     build:
       context: .
       dockerfile: docker/backend.Dockerfile
     container_name: finguard-backend
+    restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg://finguard:finguard_dev_password@postgres:5432/finguard
-      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      SECRET_KEY: ${SECRET_KEY:-change-me-to-a-strong-random-hex-secret}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-finguard}:${POSTGRES_PASSWORD:-finguard_dev_password}@postgres:5432/${POSTGRES_DB:-finguard}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      AUTO_SEED_DEMO: ${AUTO_SEED_DEMO:-true}
       DATA_DIR: /app/data
       ML_ARTIFACTS_DIR: /app/ml/artifacts
       MLFLOW_TRACKING_URI: sqlite:////app/ml/mlflow.db
@@ -38,20 +41,45 @@ services:
       postgres:
         condition: service_healthy
     volumes:
-      - ./data:/app/data
-      - ./ml:/app/ml
+      - finguard_data:/app/data/chromadb
+      - finguard_ml:/app/ml
 
   frontend:
     build:
       context: .
       dockerfile: docker/frontend.Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     container_name: finguard-frontend
+    restart: unless-stopped
     ports:
       - "3000:3000"
     depends_on:
+      backend:
+        condition: service_healthy
+
+  # Optional automatic HTTPS reverse proxy — enable with: docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    container_name: finguard-caddy
+    restart: unless-stopped
+    profiles: ["https"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
       - backend
 
 volumes:
   pgdata:
+  finguard_data:
+  finguard_ml:
+  caddy_data:
+  caddy_config:
