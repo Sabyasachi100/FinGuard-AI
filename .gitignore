@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/.venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/.env.local
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+*.env.local
+!.env.example
+
+# Data & Artifacts (keep READMEs & sample metadata)
+data/raw/*.csv
+data/processed/*.parquet
+data/processed/*.csv
+data/chromadb/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+ml/mlruns/
+ml/mlflow.db
+ml/mlflow.db-wal
+ml/mlflow.db-shm
+ml/artifacts/*.joblib
+ml/artifacts/models/
+ml/artifacts/*.pt
+ml/artifacts/*.json
+ml/artifacts/*.db
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

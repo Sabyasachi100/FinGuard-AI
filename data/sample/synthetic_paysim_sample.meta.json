@@ -1,0 +1,15 @@
+{
+  "path": "C:\\Users\\Sabyasachi Mishra\\OneDrive\\Desktop\\Fintech AI\\data\\sample\\synthetic_paysim_sample.csv",
+  "rows": 12112,
+  "fraud_count": 444,
+  "fraud_rate": 0.03666,
+  "seed": 42,
+  "is_synthetic_demo": true,
+  "patterns": {
+    "mule_chain_layering": 165,
+    "rapid_structuring": 141,
+    "account_takeover_drain": 91,
+    "dormant_reactivation": 34,
+    "disputed_unclassified": 13
+  }
+}

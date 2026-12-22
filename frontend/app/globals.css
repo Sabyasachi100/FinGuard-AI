@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light Theme */
+  --fg-canvas: 244 247 251;
+  --fg-surface: 255 255 255;
+  --fg-elevated: 248 250 252;
+  --fg-border: 226 232 240;
+  --fg-ink: 15 23 42;
+  --fg-muted: 71 85 105;
+  --fg-accent: 37 99 235;
+  --fg-accent-soft: 219 234 254;
+}
+
+.dark {
+  /* Dark Navy Enterprise Fintech Theme */
+  --fg-canvas: 6 12 24;
+  --fg-surface: 11 19 36;
+  --fg-elevated: 16 27 49;
+  --fg-border: 30 45 72;
+  --fg-ink: 241 245 249;
+  --fg-muted: 148 163 184;
+  --fg-accent: 59 130 246;
+  --fg-accent-soft: 23 37 84;
+}
+
+html,
+body {
+  background-color: rgb(var(--fg-canvas));
+  color: rgb(var(--fg-ink));
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.fg-card {
+  @apply rounded-xl border border-borderline bg-surface shadow-sm;
+}
+
+.fg-input {
+  @apply rounded-lg border border-borderline bg-elevated px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent;
+}
+
+.fg-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.fg-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-borderline bg-elevated px-3.5 py-2 text-sm font-medium text-ink transition hover:border-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--fg-border));
+  border-radius: 999px;
+}
