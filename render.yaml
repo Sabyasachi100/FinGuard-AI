@@ -1,0 +1,48 @@
+# Render Blueprint for FinGuard AI Backend + Managed PostgreSQL
+# Frontend deploys separately to Vercel (Root Directory: frontend).
+# Note: torch + sentence-transformers (all-MiniLM-L6-v2) require >= 2 GB RAM (plan: standard).
+
+databases:
+  - name: finguard-postgres
+    plan: free
+    databaseName: finguard
+    user: finguard
+
+services:
+  - type: web
+    name: finguard-backend
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./docker/backend.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: finguard-postgres
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false # Set to https://<your-vercel-app>.vercel.app after Vercel deploy
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false # Optional — leave blank to run deterministic_offline mode
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: AUTO_SEED_DEMO
+        value: "true"
+      - key: DATA_DIR
+        value: /app/data
+      - key: ML_ARTIFACTS_DIR
+        value: /app/ml/artifacts
+      - key: MLFLOW_TRACKING_URI
+        value: sqlite:////app/ml/mlflow.db
+      - key: CHROMA_PERSIST_DIR
+        value: /app/data/chromadb
+      - key: KNOWLEDGE_BASE_DIR
+        value: /app/knowledge_base/documents

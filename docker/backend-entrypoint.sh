@@ -3,12 +3,16 @@ set -e
 
 echo "=== FinGuard AI Backend Entrypoint ==="
 
-# 1. Wait for PostgreSQL if DATABASE_URL points to postgres
-if echo "${DATABASE_URL}" | grep -q "postgresql"; then
+# 1. Wait for PostgreSQL if DATABASE_URL points to postgres/postgresql
+if echo "${DATABASE_URL}" | grep -qE "^postgres(ql)?(\+psycopg)?://"; then
   echo "Waiting for PostgreSQL..."
   python - <<'EOF'
 import os, time, sqlalchemy
 url = os.environ["DATABASE_URL"]
+if url.startswith("postgres://"):
+    url = "postgresql+psycopg://" + url[len("postgres://"):]
+elif url.startswith("postgresql://") and "+psycopg" not in url:
+    url = "postgresql+psycopg://" + url[len("postgresql://"):]
 for i in range(30):
     try:
         eng = sqlalchemy.create_engine(url, pool_pre_ping=True)

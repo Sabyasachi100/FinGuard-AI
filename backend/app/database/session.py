@@ -43,6 +43,11 @@ def _normalize_db_url(raw_url: str) -> str:
 
         rel = raw_url[len("sqlite:///./"):]
         return f"sqlite:///{(REPO_ROOT / rel).resolve().as_posix()}"
+    # Normalize managed cloud Postgres URLs (Render, Railway, Neon, Supabase) to psycopg v3
+    if raw_url.startswith("postgres://"):
+        return "postgresql+psycopg://" + raw_url[len("postgres://"):]
+    if raw_url.startswith("postgresql://") and "+psycopg" not in raw_url:
+        return "postgresql+psycopg://" + raw_url[len("postgresql://"):]
     return raw_url
 
 
